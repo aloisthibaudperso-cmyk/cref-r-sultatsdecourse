@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CREF Pays de la Loire — Résultats de courses</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-dark:   #111827;
+    --blue-mid:    #1a2340;
+    --blue:        #1e2d78;
+    --blue-light:  #2d3f9e;
+    --blue-bright: #3d52c4;
+    --accent:      #e8252a;
+    --accent-dim:  rgba(232,37,42,0.12);
+    --white:       #f0f4ff;
+    --gray:        #8090b0;
+    --gray-dim:    rgba(128,144,176,0.4);
+    --cadet-color: #5b9bd5;
+    --junior-color:#e8252a;
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: #0e1525;
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 0% 0%,   rgba(30,45,120,.4) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(232,37,42,.06)  0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 40px;
+    background: rgba(17,24,39,.92);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(232,37,42,.3);
+  }
+
+  .header-left { display:flex; align-items:center; gap:16px; }
+
+  .logo {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 52px; height: 52px;
+    background: var(--blue);
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 13px; line-height: 1.15;
+    color: white; text-align: center; letter-spacing: .4px;
+    flex-shrink: 0;
+  }
+
+  .header-titles h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 24px;
+    text-transform: uppercase; letter-spacing: 1.5px; line-height: 1;
+  }
+  .header-titles h1 em { color: var(--accent); font-style: normal; }
+  .header-titles p {
+    font-size: 11px; color: var(--gray);
+    letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;
+  }
+
+  .header-right { display:flex; align-items:center; gap:14px; }
+
+  .live-pill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 14px;
+    border: 1px solid rgba(46,199,90,.3);
+    border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    color: #4ade80; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .live-dot {
+    width:7px; height:7px; border-radius:50%;
+    background: #4ade80; box-shadow: 0 0 6px #4ade80;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .refresh-btn {
+    display: flex; align-items: center; gap:8px;
+    padding: 8px 18px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(232,37,42,.35);
+    border-radius: 6px; color: var(--accent);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; transition: all .2s;
+  }
+  .refresh-btn:hover { background: rgba(232,37,42,.2); border-color: var(--accent); }
+  .spin-icon { display:inline-block; transition: transform .4s; }
+  .refresh-btn:hover .spin-icon { transform: rotate(180deg); }
+
+  /* MAIN */
+  main {
+    position: relative; z-index: 1;
+    max-width: 1180px; margin: 0 auto;
+    padding: 30px 24px 60px;
+  }
+
+  /* STATS */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px; padding: 18px 20px;
+    text-align: center; transition: border-color .2s;
+  }
+  .stat:hover { border-color: rgba(232,37,42,.25); }
+
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900; font-size: 44px;
+    color: var(--blue-bright); line-height: 1;
+  }
+  .stat-lbl {
+    font-size: 10px; color: var(--gray);
+    letter-spacing: 1.8px; text-transform: uppercase; margin-top: 5px;
+  }
+
+  /* FILTERS */
+  .filters {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 22px; flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 6px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(30,45,120,.3);
+    border-radius: 8px;
+  }
+
+  .filter-group-label {
+    font-size: 10px; color: var(--gray);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 0 4px;
+  }
+
+  .chip {
+    padding: 6px 14px; border-radius: 6px;
+    border: 1px solid transparent; background: transparent;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600; font-size: 13px; letter-spacing: .4px;
+    color: var(--gray); cursor: pointer; transition: all .18s;
+    white-space: nowrap;
+  }
+  .chip:hover { color: var(--white); border-color: rgba(255,255,255,.15); }
+  .chip.active-all    { background:rgba(30,45,120,.25); border-color:rgba(30,45,120,.7); color:var(--white); }
+  .chip.active-cadet  { background:rgba(56,189,248,.1); border-color:rgba(56,189,248,.4); color:var(--cadet-color); }
+  .chip.active-junior { background:rgba(167,139,250,.1); border-color:rgba(167,139,250,.4); color:var(--junior-color); }
+
+  .filter-sep { width:1px; height:24px; background:rgba(255,255,255,.1); }
+
+  .coureur-select {
+    padding: 8px 14px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px; color: var(--white);
+    font-family: 'Barlow', sans-serif; font-size: 13px;
+    cursor: pointer; outline: none; transition: border-color .2s;
+  }
+  .coureur-select:hover, .coureur-select:focus { border-color: var(--accent); }
+  .coureur-select option { background: var(--blue-mid); }
+
+  /* RESULTS */
+  .results-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 14px;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--white);
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-title::before {
+    content:''; display:inline-block; width:3px; height:16px;
+    background: var(--accent); border-radius:2px; /* red */
+  }
+
+  .count-tag {
+    padding: 3px 10px; border-radius: 20px;
+    background: rgba(30,45,120,.15); border: 1px solid rgba(30,45,120,.4);
+    color: var(--blue-bright); font-size: 12px; font-weight: 600;
+  }
+
+  .results-grid { display:flex; flex-direction:column; gap:10px; }
+
+  /* CARD */
+  .card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 10px; padding: 16px 20px;
+    display: grid; grid-template-columns: 46px 1fr auto;
+    align-items: center; gap: 16px;
+    transition: all .2s;
+    animation: slideIn .25s ease both;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(5px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .card:hover { border-color: rgba(30,45,120,.4); background: rgba(255,255,255,.06); }
+  .card.is-cadet  { border-left: 3px solid var(--cadet-color); }
+  .card.is-junior { border-left: 3px solid var(--junior-color); }
+
+  .avatar {
+    width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700; font-size:15px; flex-shrink:0;
+  }
+  .avatar.cadet  { background:rgba(56,189,248,.15); color:var(--cadet-color);  border:2px solid rgba(56,189,248,.3); }
+  .avatar.junior { background:rgba(167,139,250,.15); color:var(--junior-color); border:2px solid rgba(167,139,250,.3); }
+
+  .card-info .name {
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700; font-size:17px; letter-spacing:.3px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .cat-badge {
+    font-size:10px; font-weight:600; letter-spacing:1px;
+    padding:2px 7px; border-radius:4px; text-transform:uppercase;
+  }
+  .cat-badge.cadet  { background:rgba(56,189,248,.15); color:var(--cadet-color);  border:1px solid rgba(56,189,248,.3); }
+  .cat-badge.junior { background:rgba(167,139,250,.15); color:var(--junior-color); border:1px solid rgba(167,139,250,.3); }
+
+  .card-info .race { font-size:13px; color:var(--gray); margin-top:3px; }
+  .card-info .date { font-size:11px; color:var(--gray-dim); margin-top:2px; }
+
+  .card-result { text-align:right; }
+  .position {
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:900; font-size:32px; line-height:1;
+  }
+  .position.p1   { color:#e8252a; text-shadow:0 0 18px rgba(232,37,42,.5); }
+  .position.p2   { color:#e0e0e0; }
+  .position.p3   { color:#cd7f32; }
+  .position.ptop { color:var(--blue-bright); }
+  .position.poth { color:var(--gray); }
+
+  .type-badge {
+    display:inline-block; margin-top:4px;
+    padding:2px 8px; border-radius:4px;
+    font-size:10px; font-weight:600; letter-spacing:.8px; text-transform:uppercase;
+  }
+  .t-jour   { background:rgba(34,197,94,.12);  color:#4ade80; border:1px solid rgba(34,197,94,.25); }
+  .t-etapes { background:rgba(59,130,246,.15);  color:#93c5fd; border:1px solid rgba(59,130,246,.3); }
+  .t-clm    { background:rgba(30,45,120,.2); color:#7a9de8; border:1px solid rgba(30,45,120,.4); }
+  .t-piste  { background:rgba(168,85,247,.15);  color:#d8b4fe; border:1px solid rgba(168,85,247,.3); }
+  .t-cx     { background:rgba(249,115,22,.12);  color:#fdba74; border:1px solid rgba(249,115,22,.25); }
+
+  .etapes-row {
+    grid-column: 1/-1;
+    padding-top:10px; margin-top:2px;
+    border-top:1px solid rgba(255,255,255,.06);
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .etape-chip {
+    padding:3px 10px; border-radius:5px;
+    background:rgba(26,58,107,.4); border:1px solid rgba(26,74,140,.5);
+    font-size:11px; color:var(--gray);
+  }
+  .etape-chip strong { color:var(--white); }
+
+  .state-center {
+    text-align:center; padding:56px 20px; color:var(--gray);
+  }
+  .spinner {
+    width:32px; height:32px; margin:0 auto 14px;
+    border:3px solid rgba(232,37,42,.15); border-top-color:var(--accent);
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .empty-ico { font-size:36px; opacity:.35; margin-bottom:10px; }
+
+  .footer-info {
+    margin-top:28px; text-align:right;
+    font-size:11px; color:rgba(122,144,176,.4); letter-spacing:.5px;
+  }
+
+  @media(max-width:860px){
+    .stats-bar{grid-template-columns:repeat(2,1fr);}
+    header{padding:18px 20px;}
+    main{padding:20px 16px 50px;}
+  }
+  @media(max-width:520px){
+    .card{grid-template-columns:40px 1fr;}
+    .card-result{grid-column:2;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo"><span style="display:block;color:white;font-size:14px;font-weight:900;letter-spacing:1px">CREF</span><span style="display:block;width:80%;height:3px;background:#e8252a;border-radius:2px;margin:3px auto 2px"></span><span style="display:block;color:white;font-size:9px;letter-spacing:.8px">PDL</span></div>
+    <div class="header-titles">
+      <h1>CREF <em>Pays de la Loire</em></h1>
+      <p>Résultats de courses — Saison 2025-2026</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-pill"><div class="live-dot"></div>En direct</div>
+    <button class="refresh-btn" onclick="loadData()">
+      <span class="spin-icon">↻</span> Actualiser
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="s-total">—</div>
+      <div class="stat-lbl">Résultats postés</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-courses">—</div>
+      <div class="stat-lbl">Courses distinctes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-cadets" style="color:var(--cadet-color)">—</div>
+      <div class="stat-lbl">Résultats Cadets</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="s-juniors" style="color:var(--junior-color)">—</div>
+      <div class="stat-lbl">Résultats Juniors</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <span class="filter-group-label">Catégorie</span>
+      <button class="chip active-all"  data-cat="" onclick="setCat(this,'','active-all')">Toutes</button>
+      <button class="chip" data-cat="cadet"  onclick="setCat(this,'cadet','active-cadet')">🔵 Cadets U17</button>
+      <button class="chip" data-cat="junior" onclick="setCat(this,'junior','active-junior')">🟣 Juniors U19</button>
+    </div>
+    <div class="filter-sep"></div>
+    <select class="coureur-select" id="sel-coureur" onchange="applyFilters()">
+      <option value="">Tous les coureurs</option>
+    </select>
+  </div>
+
+  <div class="results-header">
+    <span class="section-title">Derniers résultats</span>
+    <span class="count-tag" id="res-count">—</span>
+  </div>
+
+  <div class="results-grid" id="results-grid">
+    <div class="state-center"><div class="spinner"></div><p>Chargement…</p></div>
+  </div>
+
+  <div class="footer-info" id="footer-info"></div>
+
+</main>
+
+<script>
+const SHEET_ID = '1-TdOaFiO_Sfv7bnVriFeymv_-Yx1ACMxVjfIR9VQSb4';
+const CSV_URL  = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=0`;
+const CADETS   = ['ARCHAMBAUD','RONDEAU','BODY','DUVAL-PROUTIERE','DUVAL-PROUTIÈRE'];
+
+let allData    = [];
+let activeCat  = '';
+
+function parseCSV(txt){
+  const lines = txt.trim().split('\n');
+  if(lines.length<2) return [];
+  const headers = splitLine(lines[0]);
+  return lines.slice(1).map(l=>{
+    const v=splitLine(l), o={};
+    headers.forEach((h,i)=>{ o[h.trim()]=(v[i]||'').trim(); });
+    return o;
+  }).filter(r=>r['Nom de famille']&&r['Nom de la course']);
+}
+
+function splitLine(line){
+  const res=[]; let cur='', inQ=false;
+  for(const ch of line){
+    if(ch==='"'){ inQ=!inQ; }
+    else if(ch===','&&!inQ){ res.push(cur); cur=''; }
+    else cur+=ch;
+  }
+  res.push(cur); return res;
+}
+
+function isCadet(nom){
+  const up=nom.toUpperCase();
+  return CADETS.some(c=>up.includes(c));
+}
+function getCat(nom){ return isCadet(nom)?'cadet':'junior'; }
+
+function initials(nom){
+  const p=nom.split(/[\s-]+/);
+  return p.length>=2?(p[0][0]+p[p.length-1][0]).toUpperCase():nom.slice(0,2).toUpperCase();
+}
+
+function detectType(row){
+  const d=(row['Quel est ton résultat ?']||'').toLowerCase();
+  if(row['Étais-ce une course a étapes ?']==='Oui') return 'etapes';
+  if(d.includes('clm')||d.includes('contre la montre')||d.includes('chrono')) return 'clm';
+  if(d.includes('piste')) return 'piste';
+  if(d.includes('cx')||d.includes('cyclocross')) return 'cx';
+  return 'jour';
+}
+
+function posClass(pos){
+  const n=parseInt(pos);
+  if(n===1) return 'p1';
+  if(n===2) return 'p2';
+  if(n===3) return 'p3';
+  if(n<=10) return 'ptop';
+  return 'poth';
+}
+
+function fmtDate(ts){
+  if(!ts) return '';
+  const d=ts.split(' ')[0], p=d.split('/');
+  return p.length===3?`${p[0]}/${p[1]}/${p[2]}`:d;
+}
+
+const TYPE_META={
+  jour:  ['t-jour',  '🏁 1 jour'],
+  etapes:['t-etapes','⛰ À étapes'],
+  clm:   ['t-clm',   '⏱ CLM'],
+  piste: ['t-piste', '🏟 Piste'],
+  cx:    ['t-cx',    '🌿 CX'],
+};
+
+function buildEtapes(row,type){
+  if(type!=='etapes') return '';
+  const items=[];
+  if(row['Quel est ton résultat général?'])
+    items.push({l:'Général',v:row['Quel est ton résultat général?']});
+  for(let i=1;i<=5;i++){
+    const k=`Quel est ton résultat étape ${i} ?`;
+    if(row[k]) items.push({l:`Ét.${i}`,v:row[k]});
+  }
+  if(!items.length) return '';
+  return `<div class="etapes-row">${items.map(it=>`<div class="etape-chip">${it.l} : <strong>${it.v}</strong></div>`).join('')}</div>`;
+}
+
+function cardHTML(row){
+  const cat  = getCat(row['Nom de famille']);
+  const type = detectType(row);
+  const pos  = row['Quel est ton résultat ?']||row['Quel est ton résultat général?']||'—';
+  const [tCls,tLbl] = TYPE_META[type]||TYPE_META.jour;
+  return `
+  <div class="card is-${cat}">
+    <div class="avatar ${cat}">${initials(row['Nom de famille'])}</div>
+    <div class="card-info">
+      <div class="name">${row['Nom de famille']}
+        <span class="cat-badge ${cat}">${cat==='cadet'?'Cadet U17':'Junior U19'}</span>
+      </div>
+      <div class="race">${row['Nom de la course']}</div>
+      <div class="date">${fmtDate(row['Horodateur'])}</div>
+    </div>
+    <div class="card-result">
+      <div class="position ${posClass(pos)}">${pos}</div>
+      <span class="type-badge ${tCls}">${tLbl}</span>
+    </div>
+    ${buildEtapes(row,type)}
+  </div>`;
+}
+
+function applyFilters(){
+  const coureur=document.getElementById('sel-coureur').value;
+  let f=allData;
+  if(activeCat) f=f.filter(r=>getCat(r['Nom de famille'])===activeCat);
+  if(coureur)   f=f.filter(r=>r['Nom de famille']===coureur);
+  const cnt=f.length;
+  document.getElementById('res-count').textContent=cnt?`${cnt} résultat${cnt>1?'s':''}`:' 0 résultat';
+  const grid=document.getElementById('results-grid');
+  if(!cnt){
+    grid.innerHTML=`<div class="state-center"><div class="empty-ico">🚴</div><p>Aucun résultat pour cette sélection.</p></div>`;
+    return;
+  }
+  grid.innerHTML=[...f].reverse().map(cardHTML).join('');
+}
+
+function setCat(btn,cat,activeClass){
+  activeCat=cat;
+  document.querySelectorAll('.chip').forEach(b=>b.className='chip');
+  btn.classList.add(activeClass);
+  populateCoureurSelect();
+  applyFilters();
+}
+
+function updateStats(data){
+  document.getElementById('s-total').textContent  =data.length;
+  document.getElementById('s-courses').textContent=new Set(data.map(r=>r['Nom de la course'])).size;
+  document.getElementById('s-cadets').textContent =data.filter(r=>getCat(r['Nom de famille'])==='cadet').length;
+  document.getElementById('s-juniors').textContent=data.filter(r=>getCat(r['Nom de famille'])==='junior').length;
+}
+
+function populateCoureurSelect(){
+  const sel=document.getElementById('sel-coureur');
+  const prev=sel.value;
+  let src=allData;
+  if(activeCat) src=src.filter(r=>getCat(r['Nom de famille'])===activeCat);
+  const names=[...new Set(src.map(r=>r['Nom de famille']))].sort();
+  sel.innerHTML='<option value="">Tous les coureurs</option>'+
+    names.map(n=>`<option value="${n}"${n===prev?' selected':''}>${n}</option>`).join('');
+}
+
+async function loadData(){
+  document.getElementById('results-grid').innerHTML=
+    `<div class="state-center"><div class="spinner"></div><p>Chargement…</p></div>`;
+  try{
+    const res=await fetch(CSV_URL+'&t='+Date.now());
+    if(!res.ok) throw new Error();
+    allData=parseCSV(await res.text());
+    updateStats(allData);
+    populateCoureurSelect();
+    applyFilters();
+    const n=new Date();
+    document.getElementById('footer-info').textContent=
+      `Mise à jour : ${n.toLocaleDateString('fr-FR')} à ${n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} — données Google Forms`;
+  }catch{
+    document.getElementById('results-grid').innerHTML=`
+      <div class="state-center">
+        <div class="empty-ico">⚠️</div>
+        <p>Impossible de charger les données.</p>
+        <p style="font-size:12px;margin-top:6px;color:var(--gray-dim)">Vérifiez que le Google Sheet est public en lecture.</p>
+      </div>`;
+  }
+}
+
+loadData();
+setInterval(loadData,5*60*1000);
+</script>
+</body>
+</html>
